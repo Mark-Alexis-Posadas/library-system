@@ -21,9 +21,6 @@ return new class extends Migration
 
             $table->date('borrowed_at');
             $table->date('due_at');
-            $table->date('returned_at')->nullable();
-
-            $table->decimal('fine', 10, 2)->default(0);
 
             $table->enum('status', [
                 'borrowed',

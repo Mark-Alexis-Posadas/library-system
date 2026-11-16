@@ -21,6 +21,29 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## React application
+
+The React single-page application is in the sibling `../client/` folder; Laravel in this folder serves the JSON API and database-backed data. The client uses React Router for navigation and loads data from the authenticated `/api` endpoints. Its screens are organized by feature under `client/src/features/`, with shared API and UI code under `client/src/shared/`.
+
+The client uses TanStack Query for API data and Zustand for UI state and the bearer token. Tokens are kept in `sessionStorage`, so they survive page reloads but are cleared when the browser tab session ends. JavaScript running on this origin can access that storage. Sanctum tokens expire after 120 minutes by default; configure `SANCTUM_EXPIRATION` to change this.
+
+To run the application locally, start the Laravel API from this folder:
+
+1. Configure `.env` with the database connection and application key.
+2. Install backend dependencies with `composer install`.
+3. Run `php artisan migrate` and `php artisan storage:link`.
+4. Start Laravel with `php artisan serve`.
+
+In another terminal, start the client:
+
+1. Change to `../client/` and run `npm install`.
+2. Copy `.env.example` to `.env.local` if you need to change the API proxy target.
+3. Run `npm run dev` and open the Vite URL (normally `http://localhost:5173`).
+
+The client uses Vite and TypeScript. Run `npm run typecheck` to check TypeScript and `npm run build` to create the production bundle. It proxies `/api` and `/storage` requests to `http://127.0.0.1:8000` by default. Set `VITE_API_PROXY_TARGET` in `../client/.env.local` to use another backend address. When hosting the built client on a different origin, set `VITE_API_URL` to the Laravel server's base URL and configure the server's `CORS_ALLOWED_ORIGINS` with the client origin.
+
+Create an account at `/register` or sign in at `/login`. The API issues Sanctum personal access tokens; send them as `Authorization: Bearer <token>`. Protected API routes include books, members, categories, borrowings, returns, reports, settings, and profile management.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
