@@ -42,7 +42,15 @@ In another terminal, start the client:
 
 The client uses Vite and TypeScript. Run `npm run typecheck` to check TypeScript and `npm run build` to create the production bundle. It proxies `/api` and `/storage` requests to `http://127.0.0.1:8000` by default. Set `VITE_API_PROXY_TARGET` in `../client/.env.local` to use another backend address. When hosting the built client on a different origin, set `VITE_API_URL` to the Laravel server's base URL and configure the server's `CORS_ALLOWED_ORIGINS` with the client origin.
 
-Create an account at `/register` or sign in at `/login`. The API issues Sanctum personal access tokens; send them as `Authorization: Bearer <token>`. Protected API routes include books, members, categories, borrowings, returns, reports, settings, and profile management.
+## Management access rollout
+
+1. Identify the first admin and approved staff independently of the old signup list. Verify control of an existing account before granting it access. An email in the old database alone is insufficient.
+2. Take all old API instances out of traffic before migration. Deploy the role-enforcing backend, clear or rebuild cached routes, and run `php artisan migrate --force` from `server/`. All existing users start with a null role. Public registration is closed.
+3. From a trusted server shell, run `php artisan library:access operator@example.com admin` for a verified existing account. For a fresh installation or a new operator, append `--create` and enter the name and password at the prompts. Creation refuses an existing email.
+4. Run `php artisan library:access staff@example.com staff` for each verified staff account. Use `none` to withdraw management access. Role changes through the command revoke existing bearer tokens. Keep at least one administrator available.
+5. Deploy the matching frontend, restart long-lived application processes, then bring the new API into traffic. Verify admin and staff login at `/login`, staff circulation access, and admin-only settings. Keep the old API offline during a rollback until equivalent restrictions are in place.
+
+Admins and staff can manage books, categories, member records, borrowings, and returns, view the dashboard and reports, and update their own profiles. Only admins can read or change settings or provision accounts through `POST /api/accounts` with `name`, `email`, `password`, `password_confirmation`, and `role` (`admin` or `staff`). The endpoint returns the created account. The operator signs in separately. Unassigned accounts cannot obtain a new login token or access management endpoints. Existing valid tokens can still identify their own account and sign out. Laravel checks the current database role on every management request.
 
 ## Learning Laravel
 

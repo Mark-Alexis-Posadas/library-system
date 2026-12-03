@@ -306,7 +306,10 @@ class LibraryController extends Controller
             });
         }
 
-        return response()->json(['data' => $query->orderBy('due_at')->paginate(10)]);
+        return response()->json([
+            'data' => $query->orderBy('due_at')->paginate(10),
+            'fine_per_day' => $this->getSettings()->fine_per_day,
+        ]);
     }
 
     public function returnBook(Borrowing $borrowing): JsonResponse

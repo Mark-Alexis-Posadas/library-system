@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -26,27 +27,25 @@ class AuthController extends Controller
             ]);
         }
 
+        abort_unless($user->can('manage-library'), 403, 'This account has no library management access.');
+
         return $this->createTokenResponse($user);
     }
 
-    public function register(Request $request): JsonResponse
+    public function storeAccount(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'profile_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'role' => ['required', Rule::in(User::MANAGEMENT_ROLES)],
         ]);
 
-        if ($request->hasFile('profile_image')) {
-            $validated['profile_image'] = $request
-                ->file('profile_image')
-                ->store('profile-images', 'public');
-        }
+        $user = new User($request->only('name', 'email', 'password'));
+        $user->role = $validated['role'];
+        $user->save();
 
-        $user = User::create($validated);
-
-        return $this->createTokenResponse($user, 201);
+        return response()->json(['data' => $user], 201);
     }
 
     public function me(Request $request): JsonResponse
@@ -61,13 +60,13 @@ class AuthController extends Controller
         return response()->json(['message' => 'Logged out successfully.']);
     }
 
-    private function createTokenResponse(User $user, int $status = 200): JsonResponse
+    private function createTokenResponse(User $user): JsonResponse
     {
         $token = $user->createToken('library-spa')->plainTextToken;
 
         return response()->json([
             'token' => $token,
             'user' => $user,
-        ], $status);
+        ]);
     }
 }
