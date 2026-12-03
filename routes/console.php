@@ -51,6 +51,7 @@ Artisan::command('library:access {email} {role : admin, staff, or none} {--creat
         }
 
         $user ??= new User(['email' => $email, ...$attributes]);
+        $user->member_id = null;
         $user->role = $role === 'none' ? null : $role;
         if ($user->exists && $user->isDirty('role')) {
             $user->tokens()->delete();

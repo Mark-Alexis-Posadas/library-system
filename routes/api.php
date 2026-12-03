@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\LibraryController;
+use App\Http\Controllers\Api\MemberPortalController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
@@ -9,6 +10,9 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::get('/portal/{view}', [MemberPortalController::class, 'index'])
+        ->whereIn('view', ['loans', 'history', 'fines'])->middleware('can:view-member-portal');
 
     Route::middleware('can:manage-library')->group(function () {
         Route::get('/dashboard', [LibraryController::class, 'dashboard']);
@@ -52,6 +56,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/settings', [LibraryController::class, 'settings']);
         Route::put('/settings/library', [LibraryController::class, 'updateLibrarySettings']);
         Route::put('/settings/borrowing', [LibraryController::class, 'updateBorrowingSettings']);
+        Route::post('/members/{member}/enrollment', [MemberPortalController::class, 'enroll']);
         Route::post('/accounts', [AuthController::class, 'storeAccount']);
     });
 });

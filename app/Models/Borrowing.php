@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Borrowing extends Model
 {
@@ -24,6 +25,11 @@ class Borrowing extends Model
         'returned_at' => 'date',
         'fine' => 'decimal:2',
     ];
+
+    public function recordedFine(): HasOne
+    {
+        return $this->hasOne(Fine::class);
+    }
 
     public function member(): BelongsTo
     {

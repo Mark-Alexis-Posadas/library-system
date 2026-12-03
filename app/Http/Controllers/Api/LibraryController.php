@@ -145,7 +145,7 @@ class LibraryController extends Controller
     public function showMember(Member $member): JsonResponse
     {
         return response()->json([
-            'data' => $member->load(['borrowings.book']),
+            'data' => $member->load(['borrowings.book'])->loadExists('account'),
         ]);
     }
 

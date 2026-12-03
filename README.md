@@ -52,6 +52,14 @@ The client uses Vite and TypeScript. Run `npm run typecheck` to check TypeScript
 
 Admins and staff can manage books, categories, member records, borrowings, and returns, view the dashboard and reports, and update their own profiles. Only admins can read or change settings or provision accounts through `POST /api/accounts` with `name`, `email`, `password`, `password_confirmation`, and `role` (`admin` or `staff`). The endpoint returns the created account. The operator signs in separately. Unassigned accounts cannot obtain a new login token or access management endpoints. Existing valid tokens can still identify their own account and sign out. Laravel checks the current database role on every management request.
 
+## Member portal rollout and enrollment
+
+Run `php artisan migrate --force` from the server directory before deploying code that uses the new link. Refresh cached routes, deploy the matching React build, and restart long-lived API processes. Existing roles stay as assigned. The migration adds a nullable unique foreign key from `users.member_id` to `members.id` and leaves every existing account unlinked. Deleting a member clears that link.
+
+An admin opens the selected record at `/members/:id` and uses **Member portal access**. Verify the person's identity and control of the account email, choose create or link, enter the account email explicitly, and confirm verification. Creation also requires a password and confirmation. Linking accepts an existing unassigned account or an unlinked member account and revokes its old API tokens. Management accounts cannot be enrolled. The equivalent API is `POST /api/members/{member}/enrollment` with `mode` (`create` or `link`), `email`, and `verified`; creation additionally requires `password` and `password_confirmation`. Public registration stays closed.
+
+Members sign in at `/login`. The portal opens at `/portal/loans`, with separate `/portal/history` and `/portal/fines` views. Each uses the corresponding paginated GET endpoint under `/api/portal`. History includes current and returned loans. Recorded fines use the fine ledger when present, otherwise the amount recorded on the borrowing at return. A borrowing-only charge has no recorded payment status. The portal offers no member write operations.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.

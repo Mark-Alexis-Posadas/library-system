@@ -27,7 +27,7 @@ class AuthController extends Controller
             ]);
         }
 
-        abort_unless($user->can('manage-library'), 403, 'This account has no library management access.');
+        abort_unless($user->canAny(['manage-library', 'view-member-portal']), 403, 'This account has no library access. Contact your administrator.');
 
         return $this->createTokenResponse($user);
     }
